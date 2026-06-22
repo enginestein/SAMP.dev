@@ -1,16 +1,11 @@
 #pragma once
-#include "Windows.h"
-#include <boost/function.hpp>
-#include <boost/bind.hpp>
+#include "Windows.hpp"
+#include <functional>
+#include <thread>
 
 #define MAX_CLIENTS		16
 #define BUFSIZE			4096
 #define PIPE_TIMEOUT	5000
-
-namespace boost 
-{ 
-	class thread; 
-}
 
 namespace Utils
 { 
@@ -31,7 +26,7 @@ namespace Utils
 		} PIPEINSTANCE, *LPPIPEINSTANCE;
 
 	public:
-		PipeServer(boost::function<void(Serializer&, Serializer&)> func);
+		PipeServer(std::function<void(Serializer&, Serializer&)> func);
 		~PipeServer();
 
 	private:
@@ -40,12 +35,11 @@ namespace Utils
 		void disconnectAndReconnect(DWORD dwIdx);
 
 		PIPEINSTANCE m_Pipes[MAX_CLIENTS];
-		HANDLE m_hEvents[MAX_CLIENTS];
+		HANDLE m_hEvents[MAX_CLIENTS + 1];
 
 		char m_szPipe[MAX_PATH];
 
-		boost::thread *m_thread;
-		boost::function<void(Serializer&, Serializer&)> m_cbCallback;
+		std::thread *m_thread;
+		std::function<void(Serializer&, Serializer&)> m_cbCallback;
 	};
 }
-

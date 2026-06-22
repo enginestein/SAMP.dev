@@ -1,5 +1,5 @@
 #pragma once
-#include <Utils/D3DX9/d3dx9.h>
+#include <d3d9.h>
 #include <memory>
 #include <map>
 #include <functional>
@@ -65,12 +65,13 @@ namespace Game
 			static Renderer& sharedRenderer();
 
 		private:
-			Renderer();
+		Renderer();
 
-			int _frameRate, _width, _height;
+		int _frameRate = 0, _width = 0, _height = 0;
+		int _nextId = 0;
 
-			static RenderObjects _renderObjects;
-			static std::recursive_mutex _mtx;
+		static RenderObjects _renderObjects;
+		static std::recursive_mutex _mtx;
 		};
 
 	}

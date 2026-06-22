@@ -127,7 +127,7 @@ void Game::Rendering::Text::initFont(IDirect3DDevice9 *pDevice)
 {
 	int size = calculatedYPos(m_FontSize);
 
-	m_D3DFont = std::make_shared<CD3DFont>(m_Font.c_str(), size, (m_bBold) ? D3DFONT_BOLD : 0 | (m_bItalic) ? D3DFONT_ITALIC : 0 | D3DFONT_FILTERED);
+	m_D3DFont = std::make_shared<CD3DFont>(m_Font.c_str(), size, ((m_bBold) ? D3DFONT_BOLD : 0) | ((m_bItalic) ? D3DFONT_ITALIC : 0) | D3DFONT_FILTERED);
 	m_D3DFont->InitDeviceObjects(pDevice);
 	m_D3DFont->RestoreDeviceObjects();
 }

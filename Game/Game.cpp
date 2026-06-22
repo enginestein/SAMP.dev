@@ -7,7 +7,6 @@
 #include <Utils/Hook.hpp>
 #include <Utils/Pattern.hpp>
 #include <Utils/PipeServer.hpp>
-#include <Utils/D3DX9/d3dx9.h>
 #include <thread>
 
 #define BIND(T) PaketHandler[Shared::PipeMessages::T] = std::bind(Game::MessageHandler::T, std::placeholders::_1, std::placeholders::_2);

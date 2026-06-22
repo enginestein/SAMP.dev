@@ -7,7 +7,7 @@ namespace Utils
 {
 	namespace SafeBlock
 	{
-		template<class Executer, typename ...T, typename Ret = std::result_of<Executer(T...)>::type>
+		template<class Executer, typename ...T, typename Ret = std::invoke_result_t<Executer, T...>>
 		Ret safeExecute(Executer executer, T&&... args)
 		{
 			try

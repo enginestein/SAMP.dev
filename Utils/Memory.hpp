@@ -1,6 +1,6 @@
 #pragma once
 #include "Windows.hpp"
-#include <boost/optional.hpp>
+#include <optional>
 
 namespace Utils
 {
@@ -29,12 +29,12 @@ namespace Utils
 		}
 
 		template<typename T>
-		boost::optional<T> readMemory(uintptr_t addr)
+		std::optional<T> readMemory(uintptr_t addr)
 		{
 			bool success = false;
 			auto t = Internal::readMemory<T>(addr, success);
 			
-			return success ? boost::optional<T>(t) : boost::optional<T>();
+			return success ? std::optional<T>(t) : std::optional<T>();
 		}
 	}
 }

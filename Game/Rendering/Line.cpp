@@ -1,7 +1,9 @@
 #include "Line.hpp"
+#include "dx_utils.hpp"
+#include <cmath>
 
 Game::Rendering::Line::Line(Renderer *renderer, int x1,int y1,int x2,int y2,int width,D3DCOLOR color, bool bShow)
-	: RenderBase(renderer), m_Line(NULL)
+	: RenderBase(renderer)
 {
 	setPos(x1,y1,x2,y2);
 	setWidth(width);
@@ -32,32 +34,37 @@ void Game::Rendering::Line::setShown(bool show)
 
 void Game::Rendering::Line::draw(IDirect3DDevice9 *pDevice)
 {
-	if(!m_bShow || m_Line == NULL)
+	if(!m_bShow)
 		return;
 
-	D3DXVECTOR2	LinePos[2];
+	float x1 = (float)calculatedXPos(m_X1);
+	float y1 = (float)calculatedYPos(m_Y1);
+	float x2 = (float)calculatedXPos(m_X2);
+	float y2 = (float)calculatedYPos(m_Y2);
 
-	m_Line->SetAntialias(TRUE);
-	m_Line->SetWidth((FLOAT)m_Width);
+	float dx = x2 - x1;
+	float dy = y2 - y1;
+	float len = sqrtf(dx*dx + dy*dy);
+	if (len < 0.001f) return;
 
-	m_Line->Begin();
+	float wx = -dy / len * (m_Width / 2.0f);
+	float wy = dx / len * (m_Width / 2.0f);
 
-	LinePos[0].x = (float)calculatedXPos(m_X1);
-	LinePos[0].y = (float)calculatedYPos(m_Y1);
-	LinePos[1].x = (float)calculatedXPos(m_X2);
-	LinePos[1].y = (float)calculatedYPos(m_Y2);
+	struct { float fX, fY, fZ, fRHW; D3DCOLOR dwColor; } v[4] =
+	{
+		{ x1 - wx, y1 - wy, 0.0f, 0.0f, m_Color },
+		{ x1 + wx, y1 + wy, 0.0f, 0.0f, m_Color },
+		{ x2 - wx, y2 - wy, 0.0f, 0.0f, m_Color },
+		{ x2 + wx, y2 + wy, 0.0f, 0.0f, m_Color },
+	};
 
-	m_Line->Draw(LinePos,2,m_Color);
-	m_Line->End();	
+	pDevice->SetRenderState(D3DRS_ANTIALIASEDLINEENABLE, TRUE);
+	Drawing::DrawPrimtive(pDevice, D3DPT_TRIANGLESTRIP, 2, v, sizeof(v[0]), D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
+	pDevice->SetRenderState(D3DRS_ANTIALIASEDLINEENABLE, FALSE);
 }
 
 void Game::Rendering::Line::reset(IDirect3DDevice9 *pDevice)
 {
-	if(m_Line)
-	{
-		m_Line->OnLostDevice();
-		m_Line->OnResetDevice();
-	}
 }
 
 void Game::Rendering::Line::show()
@@ -72,32 +79,18 @@ void Game::Rendering::Line::hide()
 
 void Game::Rendering::Line::releaseResourcesForDeletion(IDirect3DDevice9 *pDevice)
 {
-	if(m_Line)
-	{
-		m_Line->Release();
-		m_Line = NULL;
-	}
 }
 
 bool Game::Rendering::Line::canBeDeleted()
 {
-	return (m_Line == NULL) ? true : false;
+	return true;
 }
 
 bool Game::Rendering::Line::loadResource(IDirect3DDevice9 *pDevice)
 {
-	if(m_Line)
-	{
-		m_Line->Release();
-		m_Line = NULL;
-	}
-
-	D3DXCreateLine(pDevice,&m_Line);
-
-	return m_Line != NULL;
+	return true;
 }
 
 void Game::Rendering::Line::firstDrawAfterReset(IDirect3DDevice9 *pDevice)
 {
-
 }

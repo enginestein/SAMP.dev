@@ -1,6 +1,6 @@
 #include "RenderFunctions.hpp"
 #include <Shared/PipeMessages.hpp>
-#include <boost/filesystem.hpp>
+#include <filesystem>
 
 EXPORT int Client::RenderFunctions::TextCreate(const char *Font, int FontSize, bool bBold, bool bItalic, int x, int y, unsigned int color, const char *text, bool bShadow, bool bShow)
 {
@@ -331,8 +331,8 @@ EXPORT int Client::RenderFunctions::ImageCreate(const char *path, int x, int y, 
 
 	Utils::Serializer serializerIn, serializerOut;
 
-	std::string abs_path = boost::filesystem::absolute(path).string();
-	if (!boost::filesystem::exists(abs_path))
+	std::string abs_path = std::filesystem::absolute(path).string();
+	if (!std::filesystem::exists(abs_path))
 		return -2;
 
 	serializerIn << Shared::PipeMessages::ImageCreate << abs_path << x << y << rotation << align << bShow;

@@ -42,6 +42,23 @@
 *.idb
 *.pdb
 
+# Build output directories
+.build/
+bin/
+SAMPDEV/
+Debug/
+.cache/
+
+# Visual Studio user files
+*.user
+*.suo
+*.sdf
+*.opensdf
+ipch/
+
+# NuGet packages
+packages/
+
 # Kernel Module Compile Results
 *.mod*
 *.cmd

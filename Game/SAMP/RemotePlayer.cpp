@@ -2,7 +2,6 @@
 #include "PatternTable.hpp"
 #include <Utils/NakedHook.hpp>
 #include <Utils/Pattern.hpp>
-#include <boost/algorithm/string.hpp>
 
 
 DWORD g_dwUpdatePlayerDataFunctionPtr = 0;

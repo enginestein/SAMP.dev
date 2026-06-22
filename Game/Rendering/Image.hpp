@@ -1,5 +1,6 @@
 #pragma once
 #include "RenderBase.hpp"
+#include <SpriteBatch.h>
 
 namespace Game
 {
@@ -8,8 +9,6 @@ namespace Game
 		class Image : public RenderBase
 		{
 		public:
-			static void DrawSprite(LPD3DXSPRITE SpriteInterface, LPDIRECT3DTEXTURE9 TextureInterface, int PosX, int PosY, int Rotation, int Align);
-
 			Image(Renderer *renderer, const std::string& file_path, int x, int y, int rotation, int align, bool bShow);
 
 			void setFilePath(const std::string & path);
@@ -40,7 +39,7 @@ namespace Game
 			bool m_bShow;
 
 			LPDIRECT3DTEXTURE9 m_pTexture;
-			LPD3DXSPRITE m_pSprite;
+			DirectX::SpriteBatch *m_pSprite;
 		};
 	}
 }

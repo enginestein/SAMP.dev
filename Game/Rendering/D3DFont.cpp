@@ -8,7 +8,7 @@
 #define STRICT
 #include <stdio.h>
 #include <tchar.h>
-#include <Utils/D3DX9/d3dx9.h>
+#include <DirectXMath.h>
 #include "D3DFont.hpp"
 
 #include <vector>
@@ -21,20 +21,20 @@
 
 #define MAX_NUM_VERTICES 50*6
 
-struct FONT2DVERTEX { D3DXVECTOR4 p;   DWORD color;     FLOAT tu, tv; };
-struct FONT3DVERTEX { D3DXVECTOR3 p;   D3DXVECTOR3 n;   FLOAT tu, tv; };
+struct FONT2DVERTEX { DirectX::XMFLOAT4 p;   DWORD color;     FLOAT tu, tv; };
+struct FONT3DVERTEX { DirectX::XMFLOAT3 p;   DirectX::XMFLOAT3 n;   FLOAT tu, tv; };
 
 #define D3DFVF_FONT2DVERTEX (D3DFVF_XYZRHW|D3DFVF_DIFFUSE|D3DFVF_TEX1)
 #define D3DFVF_FONT3DVERTEX (D3DFVF_XYZ|D3DFVF_NORMAL|D3DFVF_TEX1)
 
-inline FONT2DVERTEX InitFont2DVertex(const D3DXVECTOR4& p, D3DCOLOR color,
+inline FONT2DVERTEX InitFont2DVertex(const DirectX::XMFLOAT4& p, D3DCOLOR color,
 	FLOAT tu, FLOAT tv)
 {
 	FONT2DVERTEX v;   v.p = p;   v.color = color;   v.tu = tu;   v.tv = tv;
 	return v;
 }
 
-inline FONT3DVERTEX InitFont3DVertex(const D3DXVECTOR3& p, const D3DXVECTOR3& n,
+inline FONT3DVERTEX InitFont3DVertex(const DirectX::XMFLOAT3& p, const DirectX::XMFLOAT3& n,
 	FLOAT tu, FLOAT tv)
 {
 	FONT3DVERTEX v;   v.p = p;   v.n = n;   v.tu = tu;   v.tv = tv;
@@ -548,48 +548,48 @@ HRESULT CD3DFont::DrawText(FLOAT sx, FLOAT sy, DWORD dwColor,
 				DWORD dwShadow = 0xFF000000;
 
 				_x = sx - addy, _y = sy - addy;
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
 
 
 				_x = sx + addy, _y = sy + addy;
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
 
 				_x = sx - addy, _y = sy + addy;
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
 
 				_x = sx + addy, _y = sy - addy;
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
-				*vertices++ = InitFont2DVertex(D3DXVECTOR4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y + fHeight, 0.0f, 0.0f), dwShadow, tx1, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y, 0.0f, 0.0f), dwShadow, tx2, ty1);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x + fWidth, _y + fHeight, 0.0f, 0.0f), dwShadow, tx2, ty2);
+				*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(_x, _y, 0.0f, 0.0f), dwShadow, tx1, ty1);
 
 
 				trianglesCount += 8;
 			}
 
-			*vertices++ = InitFont2DVertex(D3DXVECTOR4(sx + 0 - 0.5f, sy + h - 0.5f, 0.9f, 1.0f), dwColor, tx1, ty2);
-			*vertices++ = InitFont2DVertex(D3DXVECTOR4(sx + 0 - 0.5f, sy + 0 - 0.5f, 0.9f, 1.0f), dwColor, tx1, ty1);
-			*vertices++ = InitFont2DVertex(D3DXVECTOR4(sx + w - 0.5f, sy + h - 0.5f, 0.9f, 1.0f), dwColor, tx2, ty2);
-			*vertices++ = InitFont2DVertex(D3DXVECTOR4(sx + w - 0.5f, sy + 0 - 0.5f, 0.9f, 1.0f), dwColor, tx2, ty1);
-			*vertices++ = InitFont2DVertex(D3DXVECTOR4(sx + w - 0.5f, sy + h - 0.5f, 0.9f, 1.0f), dwColor, tx2, ty2);
-			*vertices++ = InitFont2DVertex(D3DXVECTOR4(sx + 0 - 0.5f, sy + 0 - 0.5f, 0.9f, 1.0f), dwColor, tx1, ty1);
+			*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(sx + 0 - 0.5f, sy + h - 0.5f, 0.9f, 1.0f), dwColor, tx1, ty2);
+			*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(sx + 0 - 0.5f, sy + 0 - 0.5f, 0.9f, 1.0f), dwColor, tx1, ty1);
+			*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(sx + w - 0.5f, sy + h - 0.5f, 0.9f, 1.0f), dwColor, tx2, ty2);
+			*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(sx + w - 0.5f, sy + 0 - 0.5f, 0.9f, 1.0f), dwColor, tx2, ty1);
+			*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(sx + w - 0.5f, sy + h - 0.5f, 0.9f, 1.0f), dwColor, tx2, ty2);
+			*vertices++ = InitFont2DVertex(DirectX::XMFLOAT4(sx + 0 - 0.5f, sy + 0 - 0.5f, 0.9f, 1.0f), dwColor, tx1, ty1);
 			trianglesCount += 2;
 
 			if (trianglesCount * 3 > (MAX_NUM_VERTICES - 6))

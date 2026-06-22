@@ -10,6 +10,7 @@
 #include "Rendering/Renderer.hpp"
 #include "Rendering/RenderBase.hpp"
 #include <Utils/SafeBlock.hpp>
+#include <vector>
 
 #define READ(X, Y) SERIALIZATION_READ(serializerIn, X, Y);
 #define WRITE(X) serializerOut << X;
@@ -436,17 +437,14 @@ void Game::MessageHandler::ReadMemory(Utils::Serializer& serializerIn, Utils::Se
 	READ(unsigned int, address);
 	READ(unsigned int, len);
 
-	char *memory = new char[len];
-	memset(memory, 0, len);
+	std::vector<char> memory(len, 0);
 
-	if (ReadProcessMemory(GetCurrentProcess(), (LPCVOID)address, memory, len, NULL) == FALSE) {
+	if (ReadProcessMemory(GetCurrentProcess(), (LPCVOID)address, memory.data(), len, NULL) == FALSE) {
 		WRITE(std::string());
 	}
 	else {
-		WRITE(std::string(memory, memory + len));
+		WRITE(std::string(memory.data(), len));
 	}
-
-	delete[] memory; 
 }
 
 void Game::MessageHandler::ScreenToWorld(Utils::Serializer& serializerIn, Utils::Serializer& serializerOut)

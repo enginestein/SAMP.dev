@@ -1,8 +1,9 @@
 #include "Image.hpp"
 #include "dx_utils.hpp"
+#include <WICTextureLoader.h>
 
 Game::Rendering::Image::Image(Renderer *renderer, const std::string& file_path, int x, int y, int rotation, int align, bool bShow)
-	: RenderBase(renderer), m_pSprite(NULL), m_pTexture(NULL)
+	: RenderBase(renderer), m_pSprite(nullptr), m_pTexture(nullptr)
 {
 	setFilePath(file_path);
 	setPos(x, y);
@@ -65,8 +66,8 @@ void Game::Rendering::Image::reset(IDirect3DDevice9 *pDevice)
 {
 	if(m_pSprite)
 	{
-		m_pSprite->OnLostDevice();
-		m_pSprite->OnResetDevice();
+		delete m_pSprite;
+		m_pSprite = new DirectX::SpriteBatch(pDevice);
 	}
 }
 
@@ -84,11 +85,8 @@ void Game::Rendering::Image::hide()
 
 void Game::Rendering::Image::releaseResourcesForDeletion(IDirect3DDevice9 *pDevice)
 {
-	if(m_pSprite)
-	{
-		m_pSprite->Release();
-		m_pSprite = NULL;
-	}
+	delete m_pSprite;
+	m_pSprite = nullptr;
 
 	if(m_pTexture)
 	{
@@ -99,16 +97,13 @@ void Game::Rendering::Image::releaseResourcesForDeletion(IDirect3DDevice9 *pDevi
 
 bool Game::Rendering::Image::canBeDeleted()
 {
-	return (m_pTexture == NULL && m_pSprite == NULL);
+	return (m_pTexture == NULL && m_pSprite == nullptr);
 }
 
 bool Game::Rendering::Image::loadResource(IDirect3DDevice9 *pDevice)
 {
-	if(m_pSprite)
-	{
-		m_pSprite->Release();
-		m_pSprite = NULL;
-	}
+	delete m_pSprite;
+	m_pSprite = nullptr;
 
 	if(m_pTexture)
 	{
@@ -116,10 +111,11 @@ bool Game::Rendering::Image::loadResource(IDirect3DDevice9 *pDevice)
 		m_pTexture = NULL;
 	}
 
-	D3DXCreateTextureFromFileA(pDevice, m_filePath.c_str(), &m_pTexture);
-	D3DXCreateSprite(pDevice, &m_pSprite);
+	std::wstring wpath(m_filePath.begin(), m_filePath.end());
+	DirectX::CreateWICTextureFromFile(pDevice, wpath.c_str(), nullptr, &m_pTexture);
+	m_pSprite = new DirectX::SpriteBatch(pDevice);
 
-	return (m_pTexture != NULL && m_pSprite != NULL);
+	return (m_pTexture != NULL && m_pSprite != nullptr);
 }
 
 void Game::Rendering::Image::firstDrawAfterReset(IDirect3DDevice9 *pDevice)

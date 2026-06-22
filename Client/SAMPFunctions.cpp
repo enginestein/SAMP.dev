@@ -2,20 +2,13 @@
 #include "GTAFunctions.hpp"
 #include <Shared/PipeMessages.hpp>
 #include <boost/algorithm/string.hpp>
-#include <boost/scope_exit.hpp>
 
 int Client::SAMPFunctions::ReadGTACmdArgument(const char *option, char *&str, const int max_len) {
-	auto *szCommandLine = new char[513];
-	ZeroMemory(szCommandLine, 513);
+	char szCommandLine[513] = { 0 };
 
-	if (GTAFunctions::GetGTACommandLine(szCommandLine, 512) == 0) {
-		delete[] szCommandLine;
+	if (GTAFunctions::GetGTACommandLine(szCommandLine, 512) == 0)
 		return 0;
-	}
 
-	// The gta_sa.exe process of SAMP looks something like this:
-	// PATH/TO/gta_sa.exe -n NAME -h IP -p PORT
-	// In here, we attempt to read any attributes that were passed in there
 	char *context = nullptr;
 	auto *token = strtok_s(szCommandLine, " ", &context);
 
@@ -31,7 +24,6 @@ int Client::SAMPFunctions::ReadGTACmdArgument(const char *option, char *&str, co
 		strcpy_s(str, max_len, token);
 	}
 
-	delete[] szCommandLine;
 	return token != nullptr;
 }
 
@@ -42,12 +34,7 @@ EXPORT int Client::SAMPFunctions::GetServerIP(char *&ip, const int max_len)
 
 EXPORT int Client::SAMPFunctions::GetServerPort()
 {
-	auto *portStr = new char[7];
-	ZeroMemory(portStr, 7);
-
-	BOOST_SCOPE_EXIT_ALL(portStr) {
-		delete[] portStr;
-	};
+	char portStr[7] = { 0 };
 
 	if (ReadGTACmdArgument("-p", portStr, 6)) {
 		errno = 0;
@@ -161,14 +148,11 @@ EXPORT int Client::SAMPFunctions::GetPlayerName(char *&playername, const int max
 
 EXPORT int Client::SAMPFunctions::GetPlayerId()
 {
-	auto *szName = new char[26];
-	ZeroMemory(szName, 26);
+	char szName[26] = { 0 };
 
 	GetPlayerName(szName, 25);
 
 	const int iID = GetPlayerIDByName(szName);
-
-	delete[] szName;
 
 	return iID;
 }

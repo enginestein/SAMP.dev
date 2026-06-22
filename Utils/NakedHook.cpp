@@ -1,5 +1,8 @@
 #include "NakedHook.hpp"
 
+Utils::NakedHook::NakedHook::NakedHook()
+{
+}
 
 Utils::NakedHook::NakedHook::~NakedHook()
 {

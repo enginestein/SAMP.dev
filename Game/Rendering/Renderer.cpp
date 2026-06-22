@@ -1,9 +1,7 @@
 #include "Renderer.hpp"
 #include "RenderBase.hpp"
-#include <Utils/algorithm.hpp>
 #include <algorithm>
-#include <boost/range/algorithm.hpp>
-#include <boost/date_time.hpp>
+#include <chrono>
 
 Game::Rendering::Renderer::RenderObjects	Game::Rendering::Renderer::_renderObjects;
 std::recursive_mutex Game::Rendering::Renderer::_mtx;
@@ -12,13 +10,8 @@ int Game::Rendering::Renderer::add(SharedRenderObject Object)
 {
 	std::lock_guard<std::recursive_mutex> l(_mtx);
 
-	int id = 0;
+	int id = _nextId++;
 
-	if(!_renderObjects.empty())
-		for(;;id++)
-			if(_renderObjects.find(id) == _renderObjects.end())
-				break;
-	
 	_renderObjects[id] = Object;
 
 	return id;
@@ -56,13 +49,12 @@ void Game::Rendering::Renderer::draw(IDirect3DDevice9 *pDevice)
 	
 	{
 		static DWORD dwFrames = 0;
-		static boost::posix_time::ptime TimeNow;
-		static boost::posix_time::ptime TimeLast = boost::posix_time::microsec_clock::local_time();
+		static std::chrono::steady_clock::time_point TimeLast = std::chrono::steady_clock::now();
 		static DWORD dwElapsedTime = 0;
 	
 		dwFrames++;
-		TimeNow = boost::posix_time::microsec_clock::local_time();
-		dwElapsedTime = (TimeNow - TimeLast).total_milliseconds() & 0xFFFFFFFF;
+		auto TimeNow = std::chrono::steady_clock::now();
+		dwElapsedTime = (DWORD)std::chrono::duration_cast<std::chrono::milliseconds>(TimeNow - TimeLast).count() & 0xFFFFFFFF;
 	
 		if (dwElapsedTime >= 500)
 		{
@@ -86,9 +78,10 @@ void Game::Rendering::Renderer::draw(IDirect3DDevice9 *pDevice)
 		return;
 
 	
-	erase_if(_renderObjects, [&](int id, SharedRenderObject obj) -> bool 
+	std::erase_if(_renderObjects, [&](const auto& pair) -> bool
 	{
-		if(obj->_isMarkedForDeletion)
+		const auto& obj = pair.second;
+		if (obj->_isMarkedForDeletion)
 		{
 			obj->releaseResourcesForDeletion(pDevice);
 			return obj->canBeDeleted();

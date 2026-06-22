@@ -1,7 +1,6 @@
 #include "PipeServer.hpp"
 #include "Serializer.hpp"
 #include <Shared/Config.hpp>
-#include <boost/thread.hpp>
 
 #define CONNECTING_STATE	0 
 #define READING_STATE		1 
@@ -41,12 +40,14 @@ void Utils::PipeServer::disconnectAndReconnect(DWORD dwIdx)
 	m_Pipes[dwIdx].m_dwState = m_Pipes[dwIdx].m_fPendingIO ? CONNECTING_STATE : READING_STATE;
 
 }
-Utils::PipeServer::PipeServer(boost::function<void(Utils::Serializer&, Utils::Serializer&)> func) : m_cbCallback(func), m_thread(0)
+Utils::PipeServer::PipeServer(std::function<void(Utils::Serializer&, Utils::Serializer&)> func) : m_cbCallback(func), m_thread(nullptr)
 {
 	memset(m_szPipe, 0, sizeof(m_szPipe));
 	memset(m_Pipes, 0, sizeof(m_Pipes));
 
 	sprintf_s(m_szPipe, "\\\\.\\pipe\\%s", Shared::Config::pipeName);
+
+	m_hEvents[MAX_CLIENTS] = CreateEvent(NULL, TRUE, FALSE, NULL);
 
 	for (int i = 0; i < MAX_CLIENTS; i++)
 	{
@@ -59,7 +60,7 @@ Utils::PipeServer::PipeServer(boost::function<void(Utils::Serializer&, Utils::Se
 		m_Pipes[i].m_dwState = m_Pipes[i].m_fPendingIO ? CONNECTING_STATE : READING_STATE;
 	}
 
-	m_thread = new boost::thread(boost::bind(&PipeServer::thread, this));
+	m_thread = new std::thread(&PipeServer::thread, this);
 }
 
 
@@ -67,11 +68,11 @@ Utils::PipeServer::~PipeServer(void)
 {
 	if (m_thread)
 	{
-		m_thread->interrupt();
+		SetEvent(m_hEvents[MAX_CLIENTS]);
 		if (m_thread->joinable())
 			m_thread->join();
 		delete m_thread;
-		m_thread = NULL;
+		m_thread = nullptr;
 	}
 }
 
@@ -82,9 +83,10 @@ void Utils::PipeServer::thread()
 
 	while (true)
 	{
-		boost::this_thread::interruption_point();
+		DWORD dwWait = WaitForMultipleObjects(MAX_CLIENTS + 1, m_hEvents, FALSE, INFINITE);
 
-		DWORD dwWait = WaitForMultipleObjects(MAX_CLIENTS, m_hEvents, FALSE, INFINITE);
+		if (dwWait == WAIT_OBJECT_0 + MAX_CLIENTS)
+			return;
 
 		int idx = dwWait - WAIT_OBJECT_0;
 		if (idx < 0 || idx >(MAX_CLIENTS - 1))
@@ -171,4 +173,3 @@ void Utils::PipeServer::thread()
 		}
 	}
 }
-

@@ -1,4 +1,5 @@
 #include "dx_utils.hpp"
+#include <SpriteBatch.h>
 
 
 struct stVertex
@@ -53,34 +54,24 @@ void Game::Rendering::Drawing::DrawPrimtive(LPDIRECT3DDEVICE9 pDevice, D3DPRIMIT
 	pDevice->SetFVF(dwOldFVF);
 }
 
-void Game::Rendering::Drawing::DrawSprite(LPD3DXSPRITE SpriteInterface, LPDIRECT3DTEXTURE9 TextureInterface, int PosX, int PosY, int Rotation, int Align)
+void Game::Rendering::Drawing::DrawSprite(DirectX::SpriteBatch* SpriteBatch, LPDIRECT3DTEXTURE9 TextureInterface, int PosX, int PosY, int Rotation, int Align)
 {
-	if (SpriteInterface == NULL || TextureInterface == NULL)
+	if (SpriteBatch == NULL || TextureInterface == NULL)
 		return;
 
-	D3DXVECTOR3 Vec;
-
-	Vec.x = (FLOAT) PosX;
-	Vec.y = (FLOAT) PosY;
-	Vec.z = (FLOAT)0.0f;
-
-	D3DXMATRIX mat;
-	D3DXVECTOR2 scaling(1.0f, 1.0f);
 	D3DSURFACE_DESC desc;
-
 	TextureInterface->GetLevelDesc(0, &desc);
 
-	D3DXVECTOR2 spriteCentre;
+	DirectX::XMFLOAT2 position((float)PosX, (float)PosY);
+	DirectX::XMFLOAT2 origin(0, 0);
+
 	if (Align == 1)
-		spriteCentre = D3DXVECTOR2((FLOAT) desc.Width / 2, (FLOAT) desc.Height / 2);
-	else
-		spriteCentre = D3DXVECTOR2(0, 0);
+	{
+		origin.x = (float)desc.Width / 2.0f;
+		origin.y = (float)desc.Height / 2.0f;
+	}
 
-	D3DXVECTOR2 trans = D3DXVECTOR2(0, 0);
-	D3DXMatrixTransformation2D(&mat, NULL, 0.0, &scaling, &spriteCentre, (FLOAT) Rotation, &trans);
-
-	SpriteInterface->SetTransform(&mat);
-	SpriteInterface->Begin(D3DXSPRITE_ALPHABLEND);
-	SpriteInterface->Draw(TextureInterface, NULL, NULL, &Vec, 0xFFFFFFFF);
-	SpriteInterface->End();
+	SpriteBatch->Begin();
+	SpriteBatch->Draw(TextureInterface, position, nullptr, DirectX::Colors::White, (float)Rotation, origin, DirectX::XMFLOAT2(1, 1), DirectX::SpriteEffects_None, 0.0f);
+	SpriteBatch->End();
 }

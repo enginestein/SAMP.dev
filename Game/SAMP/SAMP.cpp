@@ -160,7 +160,7 @@ bool Game::SAMP::isChatOpen()
 {
 	static auto addr = Utils::Pattern::findPattern(
 		g_dwModuleBase,
-		g_dwModuleBase,
+		g_dwModuleLength,
 		Game::SAMP::PatternTable::Input::byteMask,
 		Game::SAMP::PatternTable::Input::useMask
 	);

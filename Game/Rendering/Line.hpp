@@ -34,8 +34,6 @@ namespace Game
 			bool m_bShow;
 
 			D3DCOLOR m_Color;
-
-			LPD3DXLINE m_Line;
 		};
 	}
 }

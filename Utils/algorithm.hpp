@@ -1,4 +1,5 @@
 #pragma once
+#include <map>
 
 template<typename MapContainer, typename Pred>
 void erase_if(MapContainer &c, Pred pred)
